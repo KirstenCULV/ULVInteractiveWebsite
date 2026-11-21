@@ -1,1 +1,5 @@
-blah
+let map = L.map('map').setView([34.099876404530924, -117.77198153949894], 15);
+  
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
