@@ -7,19 +7,18 @@
   <link rel="stylesheet" href="leaflet.css" />
   <script src="leaflet.js"></script>
   <style>
-    html, body { margin: 0; padding: 0; }
-    #map { width: 100%; height: 600px; }
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+    #map {
+      width: 100%;
+      height: 600px;
+    }
   </style>
 </head>
 <body>
   <div id="map"></div>
-  <script>
-    let map = L.map('map').setView([34.099876404530924, -117.77198153949894], 15);
-   L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5dph_1_ad0b2903757414686daa170c', {
-      attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors &copy; <a href="https://carto.com">CARTO</a>',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map);
-  </script>
+  <script src="jsstuff1.js"></script>
 </body>
 </html>
