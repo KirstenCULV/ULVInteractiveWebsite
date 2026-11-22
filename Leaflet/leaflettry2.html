@@ -4,21 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ULV Main Campus</title>
-  <link rel="stylesheet" href="https://jsdelivr.net" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <script src="https://jsdelivr.net" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="stylesheet" href="leaflet.css" />
+  <script src="leaflet.js"></script>
   <style>
-    #map {
-      width: 100%;
-      height: 600px;
-    }
+    html, body { margin: 0; padding: 0; }
+    #map { width: 100%; height: 600px; }
   </style>
 </head>
 <body>
   <div id="map"></div>
   <script>
     let map = L.map('map').setView([34.099876404530924, -117.77198153949894], 15);
-    L.tileLayer('https://openstreetmap.org{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+    L.tileLayer('https://{s}://{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      maxZoom: 19
     }).addTo(map);
   </script>
 </body>
