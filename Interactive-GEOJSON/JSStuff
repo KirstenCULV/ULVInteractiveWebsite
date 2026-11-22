@@ -1,8 +1,10 @@
 let map = L.map('map').setView([34.099876404530924, -117.77198153949894], 15);
 
-L.tileLayer('https://openstreetmap.org{z}/{x}/{y}.png', {
-  attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
-}).addTo(map);
+L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5dph_1_ad0b2903757414686daa170c', {
+      attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors &copy; <a href="https://carto.com">CARTO</a>',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
 
 // Create a LayerGroup to hold all GeoJSON layers
 let geojsonGroup = L.layerGroup().addTo(map);
