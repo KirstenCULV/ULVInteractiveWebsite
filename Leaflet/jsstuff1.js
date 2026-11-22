@@ -1,10 +1,10 @@
 let map = L.map('map').setView([34.099876404530924, -117.77198153949894], 15);
 
-L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5dph_1_ad0b2903757414686daa170c', {
-      attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors &copy; <a href="https://carto.com">CARTO</a>',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map);
+L.tileLayer('https://cartocdn.com{z}/{x}/{y}.png?key=cb1_5dph_1_ad0b2903757414686daa170c', {
+  attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors &copy; <a href="https://carto.com">CARTO</a>',
+  subdomains: 'abcd',
+  maxZoom: 19
+}).addTo(map);
 
 // Create a LayerGroup to hold all GeoJSON layers
 let geojsonGroup = L.layerGroup().addTo(map);
@@ -42,7 +42,7 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
     .addLayer(roadsLayer)
     .addLayer(pointsLayer);
 
-  // Optional: Add a toggle menu in the top-right corner
+  // Add a toggle menu in the top-right corner
   const overlays = {
     "Basemap": basemapLayer,
     "Backfill": backfillLayer,
