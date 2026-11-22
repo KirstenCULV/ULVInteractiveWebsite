@@ -15,8 +15,9 @@
   <div id="map"></div>
   <script>
     let map = L.map('map').setView([34.099876404530924, -117.77198153949894], 15);
-    L.tileLayer('https://{s}://{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+   L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors &copy; <a href="https://carto.com">CARTO</a>',
+      subdomains: 'abcd',
       maxZoom: 19
     }).addTo(map);
   </script>
