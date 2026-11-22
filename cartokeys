@@ -1,0 +1,9 @@
+
+Your API key
+cb1_5dph_1_ad0b2903757414686daa170c
+
+Raster (PNG) tile URL, to copy
+https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5dph_1_ad0b2903757414686daa170c
+
+Vector style URL
+https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json?key=cb1_5dph_1_ad0b2903757414686daa170c
