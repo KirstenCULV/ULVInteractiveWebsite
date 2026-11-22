@@ -9,7 +9,11 @@ L.tileLayer('https://cartocdn.com{z}/{x}/{y}.png?key=cb1_5dph_1_ad0b290375741468
 // Create a LayerGroup to hold all GeoJSON layers
 let geojsonGroup = L.layerGroup().addTo(map);
 
-const files = ['Backfill.json', 'Basemap.json', 'Points.json', 'Roads.json', 'OtherRoads.json'];
+const files = ['assets/Backfill.json', 
+  'assets/Basemap.json', 
+  'assets/Points.json', 
+  'assets/Roads.json', 
+  'assets/OtherRoads.json'];
 
 Promise.all(
   files.map(file =>
