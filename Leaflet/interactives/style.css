@@ -1,0 +1,11 @@
+/* Style for college name */
+.college-name {
+    text-align: center;
+    font-size: 40px;
+}
+
+/* style for college status */
+.college-status {
+    text-align: center;
+    font-size: 20px;
+}
