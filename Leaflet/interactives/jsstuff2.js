@@ -48,15 +48,14 @@ L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?k
       maxZoom: 28,
 }).addTo(map);
 
-// Create a LayerGroup to hold all GeoJSON layers
-let geojsonGroup = L.layerGroup().addTo(map);
 
 const files = [
-  'assets/Backfill.json', 
-  'assets/Basemap.json', 
-  'assets/Points.json', 
-  'assets/Roads.json', 
-  'assets/OtherRoads.json'
+  'assets/Backfill.json',
+  'assets/Basemap.json',
+  'assets/Points.json',
+  'assets/Roads.json',
+  'assets/OtherRoads.json',
+  'assets/Buildings.json'
 ];
 
 Promise.all(
@@ -69,8 +68,8 @@ Promise.all(
     })
   )
 )
-  .then(([backfillData, basemapData, pointsData, roadsData, otherroadsData]) => {
-    loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData);
+  .then(([backfillData, basemapData, pointsData, roadsData, otherroadsData, buildingsData]) => {
+    loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData, buildingsData);
   })
   .catch(error => console.error('Error fetching data:', error));
 
@@ -79,7 +78,7 @@ function InsideCampus(feature) {
   if (!feature.geometry) return false;
 
   // modifier for simpler point checking (change later if name change)
-  if (feature.geometry.type == 'Point') {
+  if (feature.geometry.type === 'Point') {
     const [lng, lat] = feature.geometry.coordinates;
     return campusBounds.contains([lat, lng]);
   }
@@ -87,23 +86,45 @@ function InsideCampus(feature) {
   return campusBounds.intersects(tempLayer.getBounds());
 }
 
-function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData) {
+function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData, buildingsData) {
   // Convert each dataset into a Leaflet GeoJSON layer (ordered bottom-to-top)
-  const geojsonOptions = { filter: InsideCampus };
- 
-  const basemapLayer = L.geoJSON(basemapData, geojsonOptions);
-  const backfillLayer = L.geoJSON(backfillData, geojsonOptions);
-  const otherRoadsLayer = L.geoJSON(otherroadsData, geojsonOptions);
-  const roadsLayer = L.geoJSON(roadsData, geojsonOptions);
-  const pointsLayer = L.geoJSON(pointsData, geojsonOptions);
+  const geojsonOptions = {
+    filter: InsideCampus,
+    onEachFeature: (feature, layer) => {
+      if (feature.properties && feature.properties.name) {
+        layer.bindPopup(feature.properties.name);
+      }
+    }
+  };
 
-  // Add all layers to the LayerGroup at once
-  geojsonGroup
-    .addLayer(basemapLayer)
-    .addLayer(backfillLayer)
-    .addLayer(otherRoadsLayer)
-    .addLayer(roadsLayer)
-    .addLayer(pointsLayer);
+  const basemapLayer = L.geoJSON(basemapData, geojsonOptions).addTo(map);
+  const backfillLayer = L.geoJSON(backfillData, geojsonOptions).addTo(map);
+  const otherRoadsLayer = L.geoJSON(otherroadsData, geojsonOptions).addTo(map);
+  const roadsLayer = L.geoJSON(roadsData, geojsonOptions).addTo(map);
+  const pointsLayer = L.geoJSON(pointsData, geojsonOptions).addTo(map);
+  const buildingMarkersLayer = L.layerGroup().addTo(map);
+  const buildingsLayer = L.geoJSON(buildingsData, {
+    filter: feature => InsideCampus(feature) && feature.geometry.type === 'MultiPolygon',
+    onEachFeature: (feature, layer) => {
+      if (feature.properties && feature.properties.name) {
+        layer.bindPopup(feature.properties.name);
+        const marker = L.marker(layer.getBounds().getCenter()).bindPopup(feature.properties.name);
+        buildingMarkersLayer.addLayer(marker);
+      }
+    }
+  }).addTo(map);
+
+  L.geoJSON(buildingsData, {
+    filter: feature => InsideCampus(feature) && feature.geometry.type === 'Point',
+    pointToLayer: (feature, latlng) => {
+      const marker = L.marker(latlng);
+      if (feature.properties && feature.properties.name) {
+        marker.bindPopup(feature.properties.name);
+      }
+      buildingMarkersLayer.addLayer(marker);
+      return marker;
+    }
+  });
 
   // lock the stacking order of the layers (change later)
   map.on('overlayadd', function() {
@@ -111,12 +132,8 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
     if (map.hasLayer(basemapLayer)) basemapLayer.bringToBack();
     if (map.hasLayer(otherRoadsLayer)) otherRoadsLayer.bringToFront();
     if (map.hasLayer(roadsLayer)) roadsLayer.bringToFront();
-    
-    pointsLayer.eachLayer(layer => {
-      if (typeof layer.bringToFront === 'function') {
-        layer.bringToFront();
-      }
-    });
+    if (map.hasLayer(buildingsLayer)) buildingsLayer.bringToFront();
+    if (map.hasLayer(pointsLayer)) pointsLayer.bringToFront();
   });
 
   // Add a toggle menu in the top-right corner
@@ -125,7 +142,9 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
     "Backfill": backfillLayer,
     "Other Roads": otherRoadsLayer,
     "Roads": roadsLayer,
-    "Points": pointsLayer
+    "Points": pointsLayer,
+    "Buildings": buildingsLayer,
+    "Building Markers": buildingMarkersLayer
   };
   L.control.layers(null, overlays).addTo(map);
 }
