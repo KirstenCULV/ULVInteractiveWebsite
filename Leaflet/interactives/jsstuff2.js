@@ -86,6 +86,33 @@ function InsideCampus(feature) {
   return campusBounds.intersects(tempLayer.getBounds());
 }
 
+function generateList(locationList) {
+  const ul = document.querySelector(".list");
+  locationList.forEach((location) => {
+    if (!location.properties || !location.properties.name) return;
+
+    const li = document.createElement("li");
+    const div = document.createElement("div");
+    const a = document.createElement("a");
+    const p = document.createElement("p");
+
+    div.classList.add("location-style");
+    a.innerText = location.properties.name;
+    a.href = "#";
+
+    const addressLabel = document.createElement("strong"); // Creating a 'strong' element for the label
+    addressLabel.innerText = "Address: "; // Setting the text of the label
+
+    p.appendChild(addressLabel); // Appending the label to the paragraph element
+    p.innerHTML += location.properties.addr || ""; // Adding the address text after the label
+
+    div.appendChild(a);
+    div.appendChild(p);
+    li.appendChild(div);
+    ul.appendChild(li);
+  });
+}
+
 function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData, buildingsData) {
   // Convert each dataset into a Leaflet GeoJSON layer (ordered bottom-to-top)
   const geojsonOptions = {
@@ -98,11 +125,25 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
   };
 
   const basemapLayer = L.geoJSON(basemapData, geojsonOptions).addTo(map);
-  const backfillLayer = L.geoJSON(backfillData, geojsonOptions).addTo(map);
+
+  const backfillLayer = L.geoJSON(backfillData, {
+  ...geojsonOptions,
+  style: {
+    color: '#097C29',
+    weight: 2,
+    opacity: 0.9,
+    fillColor: '#097c2ae3',
+    fillOpacity: 0.4
+  }
+}).addTo(map);
+
+    
+
   const otherRoadsLayer = L.geoJSON(otherroadsData, geojsonOptions).addTo(map);
   const roadsLayer = L.geoJSON(roadsData, geojsonOptions).addTo(map);
   const pointsLayer = L.geoJSON(pointsData, geojsonOptions).addTo(map);
   const buildingMarkersLayer = L.layerGroup().addTo(map);
+  const campusBuildings = [];
   const buildingsLayer = L.geoJSON(buildingsData, {
     filter: feature => InsideCampus(feature) && feature.geometry.type === 'MultiPolygon',
     onEachFeature: (feature, layer) => {
@@ -110,6 +151,7 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
         layer.bindPopup(feature.properties.name);
         const marker = L.marker(layer.getBounds().getCenter()).bindPopup(feature.properties.name);
         buildingMarkersLayer.addLayer(marker);
+        campusBuildings.push(feature);
       }
     }
   }).addTo(map);
@@ -120,11 +162,14 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
       const marker = L.marker(latlng);
       if (feature.properties && feature.properties.name) {
         marker.bindPopup(feature.properties.name);
+        campusBuildings.push(feature);
       }
       buildingMarkersLayer.addLayer(marker);
       return marker;
     }
   });
+
+  generateList(campusBuildings);
 
   // lock the stacking order of the layers (change later)
   map.on('overlayadd', function() {
