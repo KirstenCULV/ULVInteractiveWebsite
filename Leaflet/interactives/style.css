@@ -1,11 +1,112 @@
-/* Style for college name */
-.college-name {
-    text-align: center;
-    font-size: 40px;
+/* Reset default styles */
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    
 }
 
-/* style for college status */
+/* Set body font */
+body {
+    font-family: 'Nunito Sans', sans-serif;
+    background-color: #097c2ae3;
+}
+
+/* Styles for college name */
+.college-name {
+    text-align: center;
+    font-size: 30px;
+    color: #ffffff;
+    -webkit-text-stroke: 7px #000000; 
+    paint-order: stroke fill; 
+    padding-top: 1rem;
+    border-top: 4px dashed #000000;
+    border-right: 4px dashed #000000;
+    border-left: 4px dashed #000000;
+}
+
+/* Styles for college status */
 .college-status {
     text-align: center;
+    font-size: 15px;
+    color: #ffffff;
+    -webkit-text-stroke: 5px #000000; 
+    paint-order: stroke fill; 
+    padding-top: 0.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 4px dashed #000000;
+    border-right: 4px dashed #000000;
+    border-left: 4px dashed #000000;
+}
+
+/* Main layout with a list and map */
+main {
+    display: flex;
+}
+
+
+/* Styling for the place list */
+.location-list {
+    width: 20%;
+    height: 100vh;
+    overflow: auto;
+    background: whitesmoke;
+}
+
+/* Styles for the map */
+#map {
+    height: 100vh;
+    width: 80%;
+}
+
+/* Heading styles */
+.heading {
+    background:  #D0640B;
+    color: #FCF6F5;
+}
+
+.heading h2 {
+    padding: 1rem;
+}
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 3px;
+    border-left: 0;
+    background: rgba(255, 255, 255, 0);
+}
+
+::-webkit-scrollbar-thumb {
+    background:  #000000;
+    border-radius: 0;
+}
+
+/* Place list styles */
+.location-list ul.list {
+    padding: 0 1rem;
+    list-style-type: none;
+}
+
+.location-style {
+    margin: 1rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 1rem;
+}
+
+.location-list li:last-child .location-style {
+    border: none;
+}
+
+.location-style a {
+    text-decoration: none;
+    font-size: 25px;
+    color: black;
+    font-weight: 700;
+}
+
+.location-style p {
     font-size: 20px;
+    color: #404040;
 }

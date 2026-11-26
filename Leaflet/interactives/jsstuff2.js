@@ -35,7 +35,7 @@ L.polygon([worldOuter, campusCorners], {
   pane: 'maskPane',
   color: '#333333',       // Clean border line along A St, F St, Arrow Hwy, & Bonita Ave
   weight: 2,
-  fillColor: '#0c572e',   // Solid white mask
+  fillColor: '#097C29',   // mask
   fillOpacity: 0.8,
   fillRule: 'evenodd',
   interactive: false
