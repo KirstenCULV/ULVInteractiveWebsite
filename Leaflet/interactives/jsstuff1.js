@@ -1,9 +1,9 @@
 // Define the 4 corners of the campus
 const campusCorners = [
-  [34.09874, -117.77514], // South-West (A St & Arrow Hwy)
-  [34.10098, -117.77453], // North-West (A St & Bonita Ave)
-  [34.09926, -117.76670], // North-East (F St & Bonita Ave)
-  [34.09702, -117.76731]  // South-East (F St & Arrow Hwy)
+  [34.09930, -117.77739], // South-West (A St & Arrow Hwy)
+  [34.10312, -117.77578], // North-West (A St & Bonita Ave)
+  [34.10058, -117.76605], // North-East (F St & Bonita Ave)
+  [34.09667, -117.76753]  // South-East (F St & Arrow Hwy)
 ];
 
 // Restrict the boundaries of the map (A Street to F Street, Arrow to Bonita)
