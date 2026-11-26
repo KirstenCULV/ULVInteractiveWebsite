@@ -11,11 +11,12 @@ const campusBounds = L.latLngBounds(campusCorners);
 
 let map = L.map('map', {
   maxBounds: campusBounds,
-  maxBoundsViscosity: 1.0
+  maxBoundsViscosity: 1.0,
+  maxZoom: 28
 });
 
 map.fitBounds(campusBounds);
-map.setMinZoom(map.getBoundsZoom(campusBounds));
+map.setMinZoom(map.getBoundsZoom(campusBounds, true) - 1);
 
 // custom top pane for mask layer
 map.createPane('maskPane');
@@ -24,36 +25,39 @@ map.getPane('maskPane').style.pointerEvents = 'none'; // Allows clicks to pass t
 
 // mask to cover extras
 const worldOuter = [
-  [-90, -180],
-  [-90, 180],
-  [90, 180],
-  [90, -180]
+  [33.0, -119.0],
+  [35.0, -119.0],
+  [35.0, -116.0],
+  [33.0, -116.0]
 ];
 
 L.polygon([worldOuter, campusCorners], {
   pane: 'maskPane',
   color: '#333333',       // Clean border line along A St, F St, Arrow Hwy, & Bonita Ave
   weight: 2,
-  fillColor: '#098fff',   // Solid white mask
-  fillOpacity: 0.1,
+  fillColor: '#0c572e',   // Solid white mask
+  fillOpacity: 0.8,
+  fillRule: 'evenodd',
   interactive: false
 }).addTo(map);
 
 L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5dph_1_ad0b2903757414686daa170c', {
       attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors &copy; <a href="https://carto.com">CARTO</a>',
       subdomains: 'abcd',
-  maxZoom: 19,
-  bounds: campusBounds
+      maxNativeZoom: 18, 
+      maxZoom: 28,
 }).addTo(map);
 
 // Create a LayerGroup to hold all GeoJSON layers
 let geojsonGroup = L.layerGroup().addTo(map);
 
-const files = ['assets/Backfill.json', 
+const files = [
+  'assets/Backfill.json', 
   'assets/Basemap.json', 
   'assets/Points.json', 
   'assets/Roads.json', 
-  'assets/OtherRoads.json'];
+  'assets/OtherRoads.json'
+];
 
 Promise.all(
   files.map(file =>
@@ -72,11 +76,18 @@ Promise.all(
 
 // only include the GeoJSON features within the campus bounds
 function InsideCampus(feature) {
+  if (!feature.geometry) return false;
+
+  // modifier for simpler point checking (change later if name change)
+  if (feature.geometry.type == 'Point') {
+    const [lng, lat] = feature.geometry.coordinates;
+    return campusBounds.contains([lat, lng]);
+  }
   const tempLayer = L.geoJSON(feature);
   return campusBounds.intersects(tempLayer.getBounds());
 }
 
-  function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData) {
+function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData) {
   // Convert each dataset into a Leaflet GeoJSON layer (ordered bottom-to-top)
   const geojsonOptions = { filter: InsideCampus };
  
@@ -94,6 +105,20 @@ function InsideCampus(feature) {
     .addLayer(roadsLayer)
     .addLayer(pointsLayer);
 
+  // lock the stacking order of the layers (change later)
+  map.on('overlayadd', function() {
+    if (map.hasLayer(backfillLayer)) backfillLayer.bringToBack();
+    if (map.hasLayer(basemapLayer)) basemapLayer.bringToBack();
+    if (map.hasLayer(otherRoadsLayer)) otherRoadsLayer.bringToFront();
+    if (map.hasLayer(roadsLayer)) roadsLayer.bringToFront();
+    
+    pointsLayer.eachLayer(layer => {
+      if (typeof layer.bringToFront === 'function') {
+        layer.bringToFront();
+      }
+    });
+  });
+
   // Add a toggle menu in the top-right corner
   const overlays = {
     "Basemap": basemapLayer,
@@ -104,8 +129,3 @@ function InsideCampus(feature) {
   };
   L.control.layers(null, overlays).addTo(map);
 }
-
-map.on('click', function(e) {
-  console.log(`[${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}]`);
-});
-
