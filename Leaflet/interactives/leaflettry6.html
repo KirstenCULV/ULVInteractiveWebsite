@@ -9,10 +9,6 @@
   <link rel="stylesheet" href="leaflet.css" />
   <link rel="stylesheet" href="style.css">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-
   <script src="leaflet.js"></script>
 </head>
 
@@ -22,23 +18,29 @@
 
   <main>
     <div class="location-list">
+     <div class="title-heading">
+        <h3>ttile</h3>
+     </div>
+     
+     
       <div class="heading">
         <h2>Campus Places</h2>
       </div>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <input
+          type="search"
+          id="campus-search"
+          placeholder="Search buildings or addresses..."
+          aria-label="Search campus places"
+        />
+      </div>
+
       <ul class="list"></ul>
     </div>
-    
-    <aside id="campus-sidebar" class="sidebar">
-  <div class="sidebar-header">
-    <h2>Campus Locations</h2>
-  </div>
-  
-  <div id="category-list" class="category-list"></div>
-</aside>
 
-    
     <div id="map"></div>
-
   </main>
 
   <script src="jsstuff3.js"></script>

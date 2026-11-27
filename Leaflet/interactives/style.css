@@ -4,7 +4,6 @@
     margin: 0;
     box-sizing: border-box;
     -webkit-font-smoothing: antialiased;
-    
 }
 
 /* Set body font */
@@ -16,29 +15,29 @@ body {
 
 /* Styles for college name */
 .college-name {
-    text-align: center;
+    text-align: left;
     font-size: 30px;
     color: #ffffff;
     -webkit-text-stroke: 7px #000000; 
     paint-order: stroke fill; 
     padding-top: 1rem;
-    border-top: 4px dashed #000000;
+ /*   border-top: 4px dashed #000000;
     border-right: 4px dashed #000000;
-    border-left: 4px dashed #000000;
+    border-left: 4px dashed #000000; */
 }
 
 /* Styles for college status */
 .college-status {
-    text-align: center;
+    text-align: left;
     font-size: 15px;
     color: #ffffff;
     -webkit-text-stroke: 5px #000000; 
     paint-order: stroke fill; 
     padding-top: 0.5rem;
     padding-bottom: 1rem;
-    border-bottom: 4px dashed #000000;
+ /*   border-bottom: 4px dashed #000000;
     border-right: 4px dashed #000000;
-    border-left: 4px dashed #000000;
+    border-left: 4px dashed #000000; */
 }
 
 /* Main layout with a list and map */
@@ -46,135 +45,166 @@ main {
     display: flex;
 }
 
-
 /* Styling for the place list */
 .location-list {
     width: 20%;
     height: 100vh;
-    overflow: auto;
+    overflow-y: auto;
     background: whitesmoke;
-
-.sidebar {
-  width: 320px;
-  height: 100vh;
-  background: #ffffff;
-  border-right: 1px solid #e2e8f0;
-  overflow-y: auto;
-  font-family: system-ui, -apple-system, sans-serif;
 }
 
-.sidebar-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid #e2e8f0;
+/* Heading styles */
+.heading {
+    background: #712aac;
+    opacity: 0.8;
+    color: #FCF6F5;
 }
 
-.sidebar-header h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  color: #0f172a;
+.title-heading {
+    background: #097C29; /* Matches your green theme */
+    color: #FCF6F5;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+
+.heading h2 {
+    padding: 1rem;
+}
+
+/* Collapsible Category Headers */
+.location-list ul.list {
+    padding: 0;
+    list-style-type: none;
 }
 
 .category-group {
-  border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #d4d4d8;
 }
 
 .category-header {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 20px;
-  background: #f8fafc;
-  border: none;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #1e293b;
-  transition: background 0.15s ease;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: #097C29;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    font-family: 'Georgia', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: left;
+    transition: background 0.15s ease;
 }
 
 .category-header:hover {
-  background: #f1f5f9;
+    background: #076320;
 }
 
 .category-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.category-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .category-count {
-  font-weight: 400;
-  color: #64748b;
-  font-size: 0.85rem;
+    font-weight: 400;
+    font-size: 14px;
+    opacity: 0.9;
 }
 
 .chevron {
-  font-size: 0.75rem;
-  color: #64748b;
-  transition: transform 0.2s ease;
+    font-size: 12px;
+    transition: transform 0.2s ease;
 }
 
 /* Rotate chevron when collapsed */
 .category-header[aria-expanded="false"] .chevron {
-  transform: rotate(-90deg);
+    transform: rotate(-90deg);
 }
 
 /* Collapsible list container */
 .category-items {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: none;
-  background: #ffffff;
+    list-style: none;
+    margin: 0;
+    padding: 0 1rem;
+    display: none;
+    background: whitesmoke;
 }
 
 .category-items.open {
-  display: block;
+    display: block;
 }
 
-.location-item {
-  width: 100%;
-  text-align: left;
-  padding: 10px 20px 10px 40px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  font-size: 0.9rem;
-  color: #334155;
-  transition: background 0.15s ease, color 0.15s ease;
+/* Place list item styles */
+.location-style {
+    margin: 1rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 1rem;
 }
 
-.location-item:hover {
-  background: #eff6ff;
-  color: #1d4ed8;
+.category-items li:last-child .location-style {
+    border: none;
 }
 
-
+.location-style a {
+    text-decoration: none;
+    font-size: 18px;
+    color: #700007;
+    font-weight: 700;
 }
+
+.location-style a:hover {
+    text-decoration: underline;
+}
+
+.location-style p {
+    font-size: 15px;
+    color: #404040;
+    margin-top: 4px;
+}
+
+/* Search Bar Styling */
+.search-container {
+    padding: 12px 16px;
+    background: #ececec;
+    border-bottom: 1px solid #d4d4d8;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+#campus-search {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: 'Georgia', sans-serif;
+    font-size: 15px;
+    border: 2px solid #097C29;
+    border-radius: 6px;
+    outline: none;
+    background: #ffffff;
+    color: #1e293b;
+}
+
+#campus-search:focus {
+    border-color: #712aac;
+    box-shadow: 0 0 0 2px rgba(113, 42, 172, 0.2);
+}
+
+.no-results {
+    padding: 20px 16px;
+    text-align: center;
+    color: #52525b;
+    font-size: 16px;
+}
+
 
 /* Styles for the map */
 #map {
     height: 100vh;
     width: 80%;
-}
-
-/* Heading styles */
-.heading {
-    background:  #712aac;
-    opacity: 0.8;
-    color: #FCF6F5;
-}
-
-.heading h2 {
-    padding: 1rem;
 }
 
 /* Scrollbar styles */
@@ -186,34 +216,6 @@ main {
 }
 
 ::-webkit-scrollbar-thumb {
-    background:  #000000;
+    background: #000000;
     border-radius: 0;
-}
-
-/* Place list styles */
-.location-list ul.list {
-    padding: 0 1rem;
-    list-style-type: none;
-}
-
-.location-style {
-    margin: 1rem 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-    padding-bottom: 1rem;
-}
-
-.location-list li:last-child .location-style {
-    border: none;
-}
-
-.location-style a {
-    text-decoration: none;
-    font-size: 20px;
-    color: #700007;
-    font-weight: 700;
-}
-
-.location-style p {
-    font-size: 20px;
-    color: #404040;
 }

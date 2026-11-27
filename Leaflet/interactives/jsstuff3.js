@@ -18,12 +18,12 @@ let map = L.map('map', {
 map.fitBounds(campusBounds);
 map.setMinZoom(map.getBoundsZoom(campusBounds, true) - 1);
 
-// custom top pane for mask layer
+// Custom top pane for mask layer
 map.createPane('maskPane');
 map.getPane('maskPane').style.zIndex = 650; // Higher than overlays (400) and markers (600)
 map.getPane('maskPane').style.pointerEvents = 'none'; // Allows clicks to pass through
 
-// mask to cover extras
+// Mask to cover area outside campus
 const worldOuter = [
   [33.0, -119.0],
   [35.0, -119.0],
@@ -35,13 +35,14 @@ L.polygon([worldOuter, campusCorners], {
   pane: 'maskPane',
   color: '#097C29',       // Clean border line along A St, F St, Arrow Hwy, & Bonita Ave
   weight: 1,
-  fillColor: '#c4b7ce',   // mask
+  fillColor: '#c4b7ce',   // Mask color
   fillOpacity: 0.97,
   fillRule: 'evenodd',
   interactive: false
 }).addTo(map);
 
-L.tileLayer('https://api.maptiler.com/maps/satellite/{z}/{x}/{y}.jpg?key=5tmzuI8ZPUoJEOtOPfDV', {
+// MapTiler Satellite Tile Layer
+L.tileLayer('https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=5tmzuI8ZPUoJEOtOPfDV', {
   tileSize: 512,
   zoomOffset: -1,
   minZoom: 1,
@@ -50,6 +51,9 @@ L.tileLayer('https://api.maptiler.com/maps/satellite/{z}/{x}/{y}.jpg?key=5tmzuI8
   attribution: '<a href="https://maptiler.com" target="_blank">&copy; MapTiler</a> <a href="https://openstreetmap.org" target="_blank">&copy; OpenStreetMap contributors</a>',
   crossOrigin: true
 }).addTo(map);
+
+// Store all loaded campus buildings so the search bar can re-filter them
+let allCampusBuildings = [];
 
 const files = [
   'assets/Backfill.json',
@@ -73,7 +77,7 @@ Promise.all(
   })
   .catch(error => console.error('Error fetching data:', error));
 
-// only include the GeoJSON features within the campus bounds
+// Only include the GeoJSON features within the campus bounds
 function InsideCampus(feature) {
   if (!feature.geometry) return false;
 
@@ -85,28 +89,47 @@ function InsideCampus(feature) {
   return campusBounds.intersects(tempLayer.getBounds());
 }
 
-// Group buildings by category and render interactive collapsible headers
-function generateList(locationList) {
+// Group buildings by category, filter by search term, and render collapsible headers
+function generateList(locationList, searchTerm = "") {
   const ul = document.querySelector(".list");
+  if (!ul) return;
   ul.innerHTML = "";
 
-  // 1. Group locations into categories
+  const query = searchTerm.trim().toLowerCase();
+
+  // 1. Filter locations by name or address if a search term exists
+  const filteredLocations = locationList.filter(({ feature }) => {
+    if (!feature.properties || !feature.properties.name) return false;
+    if (!query) return true;
+
+    const nameMatch = feature.properties.name.toLowerCase().includes(query);
+    const addrMatch = (feature.properties.addr || "").toLowerCase().includes(query);
+    const catMatch = (feature.properties.category || "").toLowerCase().includes(query);
+    return nameMatch || addrMatch || catMatch;
+  });
+
+  // Show message if nothing matches
+  if (filteredLocations.length === 0) {
+    const emptyLi = document.createElement("li");
+    emptyLi.classList.add("no-results");
+    emptyLi.textContent = `No campus places found matching "${searchTerm}".`;
+    ul.appendChild(emptyLi);
+    return;
+  }
+
+  // 2. Group filtered locations into categories
   const groupedCategories = {};
 
-  locationList.forEach((item) => {
-    const { feature, latlng, marker } = item;
-    if (!feature.properties || !feature.properties.name) return;
-
+  filteredLocations.forEach((item) => {
     // Reads 'category' from Buildings.json properties, or defaults to 'Campus Buildings'
-    const categoryName = feature.properties.category || "Campus Buildings";
-
+    const categoryName = item.feature.properties.category || "Campus Buildings";
     if (!groupedCategories[categoryName]) {
       groupedCategories[categoryName] = [];
     }
-    groupedCategories[categoryName].push({ feature, latlng, marker });
+    groupedCategories[categoryName].push(item);
   });
 
-  // 2. Render each category with an interactive collapsible header
+  // 3. Render each category with an interactive collapsible header
   Object.keys(groupedCategories).sort().forEach((categoryName, index) => {
     const locations = groupedCategories[categoryName];
 
@@ -116,18 +139,18 @@ function generateList(locationList) {
     const categoryLi = document.createElement("li");
     categoryLi.classList.add("category-group");
 
-    // Collapsible Header Button
+    // Auto-expand all matching categories when searching; otherwise open only the first category
+    const isExpanded = query.length > 0 ? true : index === 0;
+
     const headerBtn = document.createElement("button");
     headerBtn.type = "button";
     headerBtn.classList.add("category-header");
-    const isExpanded = index === 0; // First category open by default
     headerBtn.setAttribute("aria-expanded", isExpanded);
 
     headerBtn.innerHTML = `
       <span class="category-title">${categoryName} <span class="category-count">(${locations.length})</span></span>
       <span class="chevron" aria-hidden="true">▼</span>
     `;
-
 
     const subUl = document.createElement("ul");
     subUl.classList.add("category-items");
@@ -143,6 +166,7 @@ function generateList(locationList) {
       a.innerText = feature.properties.name;
       a.href = "#";
 
+      // Fly to building and open popup when clicked in sidebar
       a.addEventListener("click", (e) => {
         e.preventDefault();
         if (latlng) {
@@ -178,6 +202,14 @@ function generateList(locationList) {
   });
 }
 
+// Listen for typing in the search bar
+const searchInput = document.getElementById("campus-search");
+if (searchInput) {
+  searchInput.addEventListener("input", (e) => {
+    generateList(allCampusBuildings, e.target.value);
+  });
+}
+
 function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
   const geojsonOptions = {
     filter: InsideCampus,
@@ -193,9 +225,9 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     style: {
       color: '#097C29',
       weight: 2,
-      opacity: 0.3,
+      opacity: 0,
       fillColor: '#097c2ae3',
-      fillOpacity: 0.2
+      fillOpacity: 0
     }
   }).addTo(map);
 
@@ -203,16 +235,15 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     ...geojsonOptions,
     style: {
       color: '#097C29',
-      opacity: 0.3
+      opacity: 0
     }
   }).addTo(map);
 
-  // Fixed: uses roadsData instead of otherroadsData
   const roadsLayer = L.geoJSON(roadsData, { 
     ...geojsonOptions,
     style: {
       color: '#097C29',
-      opacity: 0.3
+      opacity: 0
     }
   }).addTo(map);
     
@@ -245,9 +276,11 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     }
   });
 
-  generateList(campusBuildings);
+  // Save globally for live search and build initial list
+  allCampusBuildings = campusBuildings;
+  generateList(allCampusBuildings);
 
-  // lock the stacking order of the layers
+  // Lock the stacking order of the layers
   map.on('overlayadd', function() {
     if (map.hasLayer(backfillLayer)) backfillLayer.bringToBack();
     if (map.hasLayer(otherRoadsLayer)) otherRoadsLayer.bringToFront();
