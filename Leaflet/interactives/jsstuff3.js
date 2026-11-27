@@ -97,7 +97,7 @@ function generateList(locationList, searchTerm = "") {
 
   const query = searchTerm.trim().toLowerCase();
 
-  // 1. Filter locations by name or address if a search term exists
+  // 1. Filter locations by name, address, or category if a search term exists
   const filteredLocations = locationList.filter(({ feature }) => {
     if (!feature.properties || !feature.properties.name) return false;
     if (!query) return true;
@@ -117,11 +117,10 @@ function generateList(locationList, searchTerm = "") {
     return;
   }
 
-  // 2. Group filtered locations into categories
+  // 2. Group matching locations by category
   const groupedCategories = {};
 
   filteredLocations.forEach((item) => {
-    // Reads 'category' from Buildings.json properties, or defaults to 'Campus Buildings'
     const categoryName = item.feature.properties.category || "Campus Buildings";
     if (!groupedCategories[categoryName]) {
       groupedCategories[categoryName] = [];
@@ -156,7 +155,7 @@ function generateList(locationList, searchTerm = "") {
     subUl.classList.add("category-items");
     if (isExpanded) subUl.classList.add("open");
 
-    locations.forEach(({ feature, latlng, marker }) => {
+    locations.forEach(({ feature, latlng, marker, layer }) => {
       const li = document.createElement("li");
       const div = document.createElement("div");
       const a = document.createElement("a");
@@ -165,6 +164,20 @@ function generateList(locationList, searchTerm = "") {
       div.classList.add("location-style");
       a.innerText = feature.properties.name;
       a.href = "#";
+
+      // Highlight building polygon on map when hovering over the sidebar item
+      div.addEventListener("mouseenter", () => {
+        if (layer) {
+          layer.setStyle({ opacity: 1, fillOpacity: 0.45 });
+          layer.bringToFront();
+        }
+      });
+
+      div.addEventListener("mouseleave", () => {
+        if (layer) {
+          layer.setStyle({ opacity: 0, fillOpacity: 0 });
+        }
+      });
 
       // Fly to building and open popup when clicked in sidebar
       a.addEventListener("click", (e) => {
@@ -201,6 +214,7 @@ function generateList(locationList, searchTerm = "") {
     ul.appendChild(categoryLi);
   });
 }
+
 
 // Listen for typing in the search bar
 const searchInput = document.getElementById("campus-search");
@@ -248,21 +262,44 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
   }).addTo(map);
     
   const buildingMarkersLayer = L.layerGroup().addTo(map);
+ 
   const campusBuildings = [];
 
-  const buildingsLayer = L.geoJSON(buildingsData, {
-    filter: feature => InsideCampus(feature) && feature.geometry.type === 'MultiPolygon',
+    const buildingsLayer = L.geoJSON(buildingsData, {
+    filter: feature => InsideCampus(feature) && feature.geometry.type !== 'Point',
+    style: {
+      color: '#097C29',
+      weight: 2,
+      opacity: 0,           // Hidden by default
+      fillColor: '#097C29',
+      fillOpacity: 0        // Hidden by default
+    },
     onEachFeature: (feature, layer) => {
       if (feature.properties && feature.properties.name) {
-        const center = layer.getBounds().getCenter();
         layer.bindPopup(feature.properties.name);
-        const marker = L.marker(center).bindPopup(feature.properties.name);
+
+        // Create center marker and add to sidebar list (including polygon layer)
+        const latlng = layer.getBounds().getCenter();
+        const marker = L.marker(latlng).bindPopup(feature.properties.name);
         buildingMarkersLayer.addLayer(marker);
-        campusBuildings.push({ feature, latlng: center, marker });
+        campusBuildings.push({ feature, latlng, marker, layer });
       }
+
+      // Highlight building when hovered over on the map
+      layer.on({
+        mouseover: () => {
+          layer.setStyle({ opacity: 1, fillOpacity: 0.45 });
+          layer.bringToFront();
+        },
+        mouseout: () => {
+          buildingsLayer.resetStyle(layer);
+        }
+      });
     }
   }).addTo(map);
 
+
+  // 2. Fallback for any standalone Point buildings
   L.geoJSON(buildingsData, {
     filter: feature => InsideCampus(feature) && feature.geometry.type === 'Point',
     pointToLayer: (feature, latlng) => {
@@ -279,7 +316,6 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
   // Save globally for live search and build initial list
   allCampusBuildings = campusBuildings;
   generateList(allCampusBuildings);
-
   // Lock the stacking order of the layers
   map.on('overlayadd', function() {
     if (map.hasLayer(backfillLayer)) backfillLayer.bringToBack();

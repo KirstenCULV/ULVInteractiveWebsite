@@ -37,13 +37,13 @@ main {
 .title-heading {
     background: #097c2ae3; 
     color: #FCF6F5;
-    padding: 2rem 0.75rem;
-    font-size: 18px;
+    padding: 1.3rem 1rem;
+    font-size: 17px;
 }
 
 .title-heading small {
     display: block;
-    margin-top: 10px; 
+    margin-top: 1px; 
     text-align: left;
     font-size: 15px;
     color: #ffffff; 
@@ -72,7 +72,7 @@ main {
     justify-content: space-between;
     align-items: center;
     padding: 14px 16px;
-    background: #097C29;
+    background: #700007;
     color: #ffffff;
     border: none;
     cursor: pointer;
@@ -153,7 +153,7 @@ main {
 /* Search Bar Styling */
 .search-container {
     padding: 12px 16px;
-    background: #ececec;
+    background: whitesmoke;
     border-bottom: 1px solid #d4d4d8;
     position: sticky;
     top: 0;
