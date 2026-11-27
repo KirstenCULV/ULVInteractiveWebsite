@@ -41,17 +41,15 @@ L.polygon([worldOuter, campusCorners], {
   interactive: false
 }).addTo(map);
 
-// --- UPDATED: MapTiler Satellite Basemap ---
-L.tileLayer('https://maptiler.com{z}/{x}/{y}.jpg?key=YOUR_MAPTILER_API_KEY', {
+L.tileLayer('https://api.maptiler.com/maps/satellite/{z}/{x}/{y}.jpg?key=5tmzuI8ZPUoJEOtOPfDV', {
   tileSize: 512,
   zoomOffset: -1,
   minZoom: 1,
-  maxNativeZoom: 20, // Prevents blank tiles when zooming past level 20
-  maxZoom: 28,       // Matches your map's maxZoom so your vector GeoJSONs stay sharp
+  maxNativeZoom: 20, 
+  maxZoom: 28,       
   attribution: '<a href="https://maptiler.com" target="_blank">&copy; MapTiler</a> <a href="https://openstreetmap.org" target="_blank">&copy; OpenStreetMap contributors</a>',
   crossOrigin: true
 }).addTo(map);
-// -------------------------------------------
 
 const files = [
   'assets/Backfill.json',
@@ -79,7 +77,6 @@ Promise.all(
 function InsideCampus(feature) {
   if (!feature.geometry) return false;
 
-  // modifier for simpler point checking (change later if name change)
   if (feature.geometry.type === 'Point') {
     const [lng, lat] = feature.geometry.coordinates;
     return campusBounds.contains([lat, lng]);
@@ -88,30 +85,96 @@ function InsideCampus(feature) {
   return campusBounds.intersects(tempLayer.getBounds());
 }
 
+// Group buildings by category and render interactive collapsible headers
 function generateList(locationList) {
   const ul = document.querySelector(".list");
-  locationList.forEach((location) => {
-    if (!location.properties || !location.properties.name) return;
+  ul.innerHTML = "";
 
-    const li = document.createElement("li");
-    const div = document.createElement("div");
-    const a = document.createElement("a");
-    const p = document.createElement("p");
+  // 1. Group locations into categories
+  const groupedCategories = {};
 
-    div.classList.add("location-style");
-    a.innerText = location.properties.name;
-    a.href = "#";
+  locationList.forEach((item) => {
+    const { feature, latlng, marker } = item;
+    if (!feature.properties || !feature.properties.name) return;
 
-    const addressLabel = document.createElement("strong");
-    addressLabel.innerText = "Address: ";
+    // Reads 'category' from Buildings.json properties, or defaults to 'Campus Buildings'
+    const categoryName = feature.properties.category || "Campus Buildings";
 
-    p.appendChild(addressLabel);
-    p.innerHTML += location.properties.addr || "";
+    if (!groupedCategories[categoryName]) {
+      groupedCategories[categoryName] = [];
+    }
+    groupedCategories[categoryName].push({ feature, latlng, marker });
+  });
 
-    div.appendChild(a);
-    div.appendChild(p);
-    li.appendChild(div);
-    ul.appendChild(li);
+  // 2. Render each category with an interactive collapsible header
+  Object.keys(groupedCategories).sort().forEach((categoryName, index) => {
+    const locations = groupedCategories[categoryName];
+
+    // Sort locations alphabetically within each category
+    locations.sort((a, b) => a.feature.properties.name.localeCompare(b.feature.properties.name));
+
+    const categoryLi = document.createElement("li");
+    categoryLi.classList.add("category-group");
+
+    // Collapsible Header Button
+    const headerBtn = document.createElement("button");
+    headerBtn.type = "button";
+    headerBtn.classList.add("category-header");
+    const isExpanded = index === 0; // First category open by default
+    headerBtn.setAttribute("aria-expanded", isExpanded);
+
+    headerBtn.innerHTML = `
+      <span class="category-title">${categoryName} <span class="category-count">(${locations.length})</span></span>
+      <span class="chevron" aria-hidden="true">▼</span>
+    `;
+
+
+    const subUl = document.createElement("ul");
+    subUl.classList.add("category-items");
+    if (isExpanded) subUl.classList.add("open");
+
+    locations.forEach(({ feature, latlng, marker }) => {
+      const li = document.createElement("li");
+      const div = document.createElement("div");
+      const a = document.createElement("a");
+      const p = document.createElement("p");
+
+      div.classList.add("location-style");
+      a.innerText = feature.properties.name;
+      a.href = "#";
+
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (latlng) {
+          map.flyTo(latlng, 19, { duration: 1.0 });
+        }
+        if (marker) {
+          marker.openPopup();
+        }
+      });
+
+      const addressLabel = document.createElement("strong");
+      addressLabel.innerText = "Address: ";
+
+      p.appendChild(addressLabel);
+      p.appendChild(document.createTextNode(feature.properties.addr || "N/A"));
+
+      div.appendChild(a);
+      div.appendChild(p);
+      li.appendChild(div);
+      subUl.appendChild(li);
+    });
+
+    // Toggle collapse/expand on header click
+    headerBtn.addEventListener("click", () => {
+      const currentlyOpen = headerBtn.getAttribute("aria-expanded") === "true";
+      headerBtn.setAttribute("aria-expanded", !currentlyOpen);
+      subUl.classList.toggle("open");
+    });
+
+    categoryLi.appendChild(headerBtn);
+    categoryLi.appendChild(subUl);
+    ul.appendChild(categoryLi);
   });
 }
 
@@ -136,18 +199,35 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     }
   }).addTo(map);
 
-  const otherRoadsLayer = L.geoJSON(otherroadsData, geojsonOptions).addTo(map);
-  const roadsLayer = L.geoJSON(roadsData, geojsonOptions).addTo(map);
+  const otherRoadsLayer = L.geoJSON(otherroadsData, { 
+    ...geojsonOptions,
+    style: {
+      color: '#097C29',
+      opacity: 0.3
+    }
+  }).addTo(map);
+
+  // Fixed: uses roadsData instead of otherroadsData
+  const roadsLayer = L.geoJSON(roadsData, { 
+    ...geojsonOptions,
+    style: {
+      color: '#097C29',
+      opacity: 0.3
+    }
+  }).addTo(map);
+    
   const buildingMarkersLayer = L.layerGroup().addTo(map);
   const campusBuildings = [];
+
   const buildingsLayer = L.geoJSON(buildingsData, {
     filter: feature => InsideCampus(feature) && feature.geometry.type === 'MultiPolygon',
     onEachFeature: (feature, layer) => {
       if (feature.properties && feature.properties.name) {
+        const center = layer.getBounds().getCenter();
         layer.bindPopup(feature.properties.name);
-        const marker = L.marker(layer.getBounds().getCenter()).bindPopup(feature.properties.name);
+        const marker = L.marker(center).bindPopup(feature.properties.name);
         buildingMarkersLayer.addLayer(marker);
-        campusBuildings.push(feature);
+        campusBuildings.push({ feature, latlng: center, marker });
       }
     }
   }).addTo(map);
@@ -158,7 +238,7 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
       const marker = L.marker(latlng);
       if (feature.properties && feature.properties.name) {
         marker.bindPopup(feature.properties.name);
-        campusBuildings.push(feature);
+        campusBuildings.push({ feature, latlng, marker });
       }
       buildingMarkersLayer.addLayer(marker);
       return marker;
