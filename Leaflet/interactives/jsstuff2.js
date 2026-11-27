@@ -33,10 +33,10 @@ const worldOuter = [
 
 L.polygon([worldOuter, campusCorners], {
   pane: 'maskPane',
-  color: '#333333',       // Clean border line along A St, F St, Arrow Hwy, & Bonita Ave
-  weight: 2,
-  fillColor: '#097C29',   // mask
-  fillOpacity: 0.8,
+  color: '#097C29',       // Clean border line along A St, F St, Arrow Hwy, & Bonita Ave
+  weight: 1,
+  fillColor: '#c4b7ce',   // mask
+  fillOpacity: 0.97,
   fillRule: 'evenodd',
   interactive: false
 }).addTo(map);

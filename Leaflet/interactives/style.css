@@ -9,8 +9,9 @@
 
 /* Set body font */
 body {
-    font-family: 'Nunito Sans', sans-serif;
+    font-family: 'Georgia', sans-serif;
     background-color: #097c2ae3;
+    opacity: 0.9;
 }
 
 /* Styles for college name */
@@ -62,7 +63,8 @@ main {
 
 /* Heading styles */
 .heading {
-    background:  #D0640B;
+    background:  #712aac;
+    opacity: 0.8;
     color: #FCF6F5;
 }
 
