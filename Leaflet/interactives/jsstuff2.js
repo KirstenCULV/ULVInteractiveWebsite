@@ -51,8 +51,6 @@ L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?k
 
 const files = [
   'assets/Backfill.json',
-  'assets/Basemap.json',
-  'assets/Points.json',
   'assets/Roads.json',
   'assets/OtherRoads.json',
   'assets/Buildings.json'
@@ -68,8 +66,8 @@ Promise.all(
     })
   )
 )
-  .then(([backfillData, basemapData, pointsData, roadsData, otherroadsData, buildingsData]) => {
-    loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData, buildingsData);
+  .then(([backfillData, roadsData, otherroadsData, buildingsData]) => {
+    loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData);
   })
   .catch(error => console.error('Error fetching data:', error));
 
@@ -113,7 +111,7 @@ function generateList(locationList) {
   });
 }
 
-function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroadsData, buildingsData) {
+function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
   // Convert each dataset into a Leaflet GeoJSON layer (ordered bottom-to-top)
   const geojsonOptions = {
     filter: InsideCampus,
@@ -124,16 +122,15 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
     }
   };
 
-  const basemapLayer = L.geoJSON(basemapData, geojsonOptions).addTo(map);
 
   const backfillLayer = L.geoJSON(backfillData, {
   ...geojsonOptions,
   style: {
     color: '#097C29',
     weight: 2,
-    opacity: 0.9,
+    opacity: 0.3,
     fillColor: '#097c2ae3',
-    fillOpacity: 0.4
+    fillOpacity: 0.2
   }
 }).addTo(map);
 
@@ -141,7 +138,6 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
 
   const otherRoadsLayer = L.geoJSON(otherroadsData, geojsonOptions).addTo(map);
   const roadsLayer = L.geoJSON(roadsData, geojsonOptions).addTo(map);
-  const pointsLayer = L.geoJSON(pointsData, geojsonOptions).addTo(map);
   const buildingMarkersLayer = L.layerGroup().addTo(map);
   const campusBuildings = [];
   const buildingsLayer = L.geoJSON(buildingsData, {
@@ -174,20 +170,16 @@ function loadGeoJSON(backfillData, basemapData, pointsData, roadsData, otherroad
   // lock the stacking order of the layers (change later)
   map.on('overlayadd', function() {
     if (map.hasLayer(backfillLayer)) backfillLayer.bringToBack();
-    if (map.hasLayer(basemapLayer)) basemapLayer.bringToBack();
     if (map.hasLayer(otherRoadsLayer)) otherRoadsLayer.bringToFront();
     if (map.hasLayer(roadsLayer)) roadsLayer.bringToFront();
     if (map.hasLayer(buildingsLayer)) buildingsLayer.bringToFront();
-    if (map.hasLayer(pointsLayer)) pointsLayer.bringToFront();
   });
 
   // Add a toggle menu in the top-right corner
   const overlays = {
-    "Basemap": basemapLayer,
     "Backfill": backfillLayer,
     "Other Roads": otherRoadsLayer,
     "Roads": roadsLayer,
-    "Points": pointsLayer,
     "Buildings": buildingsLayer,
     "Building Markers": buildingMarkersLayer
   };
