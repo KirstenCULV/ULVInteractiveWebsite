@@ -13,13 +13,15 @@
 </head>
 
 <body>
-  <h1 class="college-name">University of La Verne Main Campus</h1>
-  <p class="college-status">(Department of Computer Science and Engineering Senior Project)</p>
 
   <main>
     <div class="location-list">
-     <div class="title-heading">
-        <h3>ttile</h3>
+     
+      <div class="title-heading">
+        <h3>University of La Verne Main Campus
+        </h3>
+
+        <small>(Department of Computer Science and Engineering Senior Project)</small>
      </div>
      
      
@@ -29,13 +31,15 @@
 
       <!-- Search Bar -->
       <div class="search-container">
-        <input
-          type="search"
-          id="campus-search"
-          placeholder="Search buildings or addresses..."
-          aria-label="Search campus places"
-        />
-      </div>
+    <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="campus-search" placeholder="Search buildings or addresses">
+    </div>
+</div>
+
 
       <ul class="list"></ul>
     </div>

@@ -13,32 +13,6 @@ body {
     opacity: 0.9;
 }
 
-/* Styles for college name */
-.college-name {
-    text-align: left;
-    font-size: 30px;
-    color: #ffffff;
-    -webkit-text-stroke: 7px #000000; 
-    paint-order: stroke fill; 
-    padding-top: 1rem;
- /*   border-top: 4px dashed #000000;
-    border-right: 4px dashed #000000;
-    border-left: 4px dashed #000000; */
-}
-
-/* Styles for college status */
-.college-status {
-    text-align: left;
-    font-size: 15px;
-    color: #ffffff;
-    -webkit-text-stroke: 5px #000000; 
-    paint-order: stroke fill; 
-    padding-top: 0.5rem;
-    padding-bottom: 1rem;
- /*   border-bottom: 4px dashed #000000;
-    border-right: 4px dashed #000000;
-    border-left: 4px dashed #000000; */
-}
 
 /* Main layout with a list and map */
 main {
@@ -61,16 +35,26 @@ main {
 }
 
 .title-heading {
-    background: #097C29; /* Matches your green theme */
+    background: #097c2ae3; 
     color: #FCF6F5;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 2rem 0.75rem;
+    font-size: 18px;
 }
 
+.title-heading small {
+    display: block;
+    margin-top: 10px; 
+    text-align: left;
+    font-size: 15px;
+    color: #ffffff; 
+    padding-top: 1rem;
+    line-height: 1.4;
+}
 
 .heading h2 {
     padding: 1rem;
 }
+
 
 /* Collapsible Category Headers */
 .location-list ul.list {
@@ -176,9 +160,23 @@ main {
     z-index: 10;
 }
 
+.search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    color: #097C29;
+    pointer-events: none;
+    transition: color 0.15s ease;
+}
+
 #campus-search {
     width: 100%;
-    padding: 10px 12px;
+    padding: 10px 12px 10px 38px;
     font-family: 'Georgia', sans-serif;
     font-size: 15px;
     border: 2px solid #097C29;
@@ -192,6 +190,11 @@ main {
     border-color: #712aac;
     box-shadow: 0 0 0 2px rgba(113, 42, 172, 0.2);
 }
+
+.search-wrapper:focus-within .search-icon {
+    color: #712aac;
+}
+
 
 .no-results {
     padding: 20px 16px;
