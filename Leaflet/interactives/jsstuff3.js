@@ -35,13 +35,13 @@ L.polygon([worldOuter, campusCorners], {
   pane: 'maskPane',
   color: '#097C29',       // Clean border line along A St, F St, Arrow Hwy, & Bonita Ave
   weight: 1,
-  fillColor: '#c4b7ce',   // Mask color
+  fillColor: '#796e6f',   // Mask color previous color #c4b7ce
   fillOpacity: 0.97,
   fillRule: 'evenodd',
   interactive: false
 }).addTo(map);
 
-// MapTiler Satellite Tile Layer
+// MapTiler Satellite Tile Layer 
 L.tileLayer('https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=5tmzuI8ZPUoJEOtOPfDV', {
   tileSize: 512,
   zoomOffset: -1,

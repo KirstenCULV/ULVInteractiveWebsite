@@ -18,7 +18,9 @@
 	overflow: hidden;
 	}
 .leaflet-tile,
-.leaflet-marker-icon,
+.leaflet-marker-icon {
+  filter: hue-rotate(65deg) saturate(58%) brightness(105%);
+}
 .leaflet-marker-shadow {
 	-webkit-user-select: none;
 	   -moz-user-select: none;
