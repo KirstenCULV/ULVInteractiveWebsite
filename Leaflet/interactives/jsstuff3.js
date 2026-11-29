@@ -9,6 +9,104 @@ const campusCorners = [
 // Restrict the boundaries of the map (A Street to F Street, Arrow to Bonita)
 const campusBounds = L.latLngBounds(campusCorners);
 
+// Map building names to one or more categories
+const buildingCategories = {
+  "Abraham Campus Center": ["Academic & Administrative"],
+  "Arts and Communcations Building": ["Academic & Administrative"],
+  "Barkley Building and Annex": ["Academic & Administrative"],
+  "Cogley Builidng" : ["Academic & Administrative"],
+  "College of Business and Public Management": ["Academic & Administrative"],
+  "Cultural & Natural History Collections": ["Academic & Administrative"],  
+  "Dr. Marvin and Marie Snell Building": ["Academic & Administrative"],
+  "ELS Language Center": ["Academic & Administrative"],
+  "Enrollment Management": ["Academic & Administrative"],
+  "Founders Hall": ["Academic & Administrative"],
+  "Hanawalt House ": ["Academic & Administrative"],
+  "Hoover Hall": ["Academic & Administrative"],
+  "Landis Academic Center": ["Academic & Administrative"],
+  "Leo Hall": ["Academic & Administrative"],
+  "Mainiero Hall": ["Academic & Administrative"],
+  "Miller Hall": ["Academic & Administrative"],
+  "Music Annex": ["Academic & Administrative"],
+  "Robert & Margaret Cogley Building": ["Academic & Administrative"],
+  "University Advancements": ["Academic & Administrative"],
+  "University Central Services": ["Academic & Administrative"],
+  "Wilson Library": ["Academic & Administrative"],  
+  "Woody Hall": ["Academic & Administrative"],
+
+  "Ann and Steve Morhan Auditorium": ["Arts/Performance Venues"],
+  "Dailey Theatre": ["Arts/Performance Venues"],
+  "Harris Art Gallery": ["Arts/Performance Venues"],
+  "Irene Carlson Gallery of Photography": ["Arts/Performance Venues"],
+  "Jane Dibbell Cabaret": ["Arts/Performance Venues"],
+
+  "Randall Lewis Center for Well-Being and Research": ["Academics & Adminstrative", "Athletics Facilities"],
+  "Ortmayer Atheltics Complex": ["Athletics Facilities"],
+  "Sports Science & Athletics Pavilion": ["Athletics Facilities"],
+
+  "Barbara's Place": ["Dining"],
+  "The Spot": ["Dining"],
+
+  "Police & Fire Station": ["Emergency Services"],
+
+  "Parking Structure": ["Parking"],
+  "Lot A": ["Parking"],
+  "Lot B": ["Parking"],
+  "Lot C": ["Parking"],
+  "Lot D": ["Parking"],
+  "Lot E": ["Parking"],
+  "Lot F": ["Parking"],
+  "Lot G": ["Parking"],
+  "Lot H": ["Parking"],
+  "Lot H1": ["Parking"],
+  "Lot H2": ["Parking"],
+  "Lot I": ["Parking"],
+  "Lot J": ["Parking"],
+  "Lot K": ["Parking"],
+  "Lot L": ["Parking"],
+  "Lot M": ["Parking"],
+  "Lot N": ["Parking"],
+  "Lot O": ["Parking"],
+  "Lot P": ["Parking"],
+  "La Verne Public Parking Lot": ["Parking"],
+
+  "Citrus Hall Courtyard": ["Points of Interest"],
+  "Fasnacht Court": ["Points of Interest"],
+  "Jaeger House": ["Points of Interest"],
+  "Johnson Family Plaza": ["Points of Interest"],
+  "Leo Park": ["Points of Interest"],
+  "Mainiero Square": ["Points of Interest"],
+  "Sneaky Park": ["Points of Interest"],
+  "The Rock": ["Points of Interest"],
+  "University Quad": ["Points of Interest"],
+
+  "Citrus Hall": ["Residence Halls"],
+  "Oaks Hall": ["Residence Halls"],
+  "Vista La Verne": ["Residence Halls"],
+
+  "Accessibility Services": ["Student Services"],
+  "Campus Store": ["Student Services"],
+  "Center for Veteran Students ": ["Student Services"],
+  "Counseling and Psychological Services": ["Student Services"],
+  "Student Health Center": ["Student Services"],
+  "Ludwick Center for Spirituality, Cultural Understanding, and Community Engagement": ["Student Services"],
+
+};
+
+// Helper to parse address tags out of QGIS's "other_tags" string
+function extractAddress(props) {
+  if (props.addr) return props.addr;
+  if (!props.other_tags) return "N/A";
+
+  const numMatch = props.other_tags.match(/"addr:housenumber"=>"([^"]+)"/);
+  const streetMatch = props.other_tags.match(/"addr:street"=>"([^"]+)"/);
+
+  if (numMatch && streetMatch) return `${numMatch[1]} ${streetMatch[1]}`;
+  if (streetMatch) return streetMatch[1];
+  return "N/A";
+}
+
+
 let map = L.map('map', {
   maxBounds: campusBounds,
   maxBoundsViscosity: 1.0,
@@ -97,14 +195,27 @@ function generateList(locationList, searchTerm = "") {
 
   const query = searchTerm.trim().toLowerCase();
 
-  // 1. Filter locations by name, address, or category if a search term exists
+  // Helper to get an array of categories for any feature
+  const getCategories = (feature) => {
+    const name = feature.properties.name;
+    if (buildingCategories[name]) return buildingCategories[name];
+    if (feature.properties.category) {
+      return Array.isArray(feature.properties.category)
+        ? feature.properties.category
+        : [feature.properties.category];
+    }
+    return ["Campus Buildings"];
+  };
+
+  // 1. Filter locations by name, parsed address, or category
   const filteredLocations = locationList.filter(({ feature }) => {
     if (!feature.properties || !feature.properties.name) return false;
     if (!query) return true;
 
     const nameMatch = feature.properties.name.toLowerCase().includes(query);
-    const addrMatch = (feature.properties.addr || "").toLowerCase().includes(query);
-    const catMatch = (feature.properties.category || "").toLowerCase().includes(query);
+    const addrMatch = extractAddress(feature.properties).toLowerCase().includes(query);
+    const catMatch = getCategories(feature).some(cat => cat.toLowerCase().includes(query));
+
     return nameMatch || addrMatch || catMatch;
   });
 
@@ -117,15 +228,16 @@ function generateList(locationList, searchTerm = "") {
     return;
   }
 
-  // 2. Group matching locations by category
+  // 2. Group matching locations into each of their categories
   const groupedCategories = {};
 
   filteredLocations.forEach((item) => {
-    const categoryName = item.feature.properties.category || "Campus Buildings";
-    if (!groupedCategories[categoryName]) {
-      groupedCategories[categoryName] = [];
-    }
-    groupedCategories[categoryName].push(item);
+    getCategories(item.feature).forEach((categoryName) => {
+      if (!groupedCategories[categoryName]) {
+        groupedCategories[categoryName] = [];
+      }
+      groupedCategories[categoryName].push(item);
+    });
   });
 
   // 3. Render each category with an interactive collapsible header
@@ -170,12 +282,19 @@ function generateList(locationList, searchTerm = "") {
         if (layer) {
           layer.setStyle({ opacity: 1, fillOpacity: 0.45 });
           layer.bringToFront();
+           layer.openTooltip();
+        } else if (marker) {
+          marker.openTooltip();
         }
       });
 
       div.addEventListener("mouseleave", () => {
         if (layer) {
           layer.setStyle({ opacity: 0, fillOpacity: 0 });
+           layer.setStyle({ opacity: 0, fillOpacity: 0 });
+          layer.closeTooltip();
+        } else if (marker) {
+          marker.closeTooltip();
         }
       });
 
@@ -194,7 +313,7 @@ function generateList(locationList, searchTerm = "") {
       addressLabel.innerText = "Address: ";
 
       p.appendChild(addressLabel);
-      p.appendChild(document.createTextNode(feature.properties.addr || "N/A"));
+      p.appendChild(document.createTextNode(extractAddress(feature.properties)));
 
       div.appendChild(a);
       div.appendChild(p);
@@ -278,6 +397,13 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
       if (feature.properties && feature.properties.name) {
         layer.bindPopup(feature.properties.name);
 
+        layer.bindTooltip(feature.properties.name, {
+          sticky: true,       // Follows cursor smoothly across the building
+          direction: 'top',
+          opacity: 0.95
+        });
+
+
         // Create center marker and add to sidebar list (including polygon layer)
         const latlng = layer.getBounds().getCenter();
         const marker = L.marker(latlng).bindPopup(feature.properties.name);
@@ -290,9 +416,11 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
         mouseover: () => {
           layer.setStyle({ opacity: 1, fillOpacity: 0.45 });
           layer.bringToFront();
+          layer.openTooltip();
         },
         mouseout: () => {
           buildingsLayer.resetStyle(layer);
+          layer.closeTooltip();
         }
       });
     }
@@ -332,5 +460,44 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     "Buildings": buildingsLayer,
     "Building Markers": buildingMarkersLayer
   };
+
   L.control.layers(null, overlays).addTo(map);
+
+  const HomeControl = L.Control.extend({
+    options: {
+      position: 'topright'
+    },
+
+    onAdd: function (map) {
+      const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+      const button = L.DomUtil.create('a', '', container);
+
+      button.href = '#';
+      button.title = 'Return to Campus View';
+      button.setAttribute('role', 'button');
+      button.setAttribute('aria-label', 'Return to Campus View');
+      button.style.display = 'flex';
+      button.style.alignItems = 'center';
+      button.style.justifyContent = 'center';
+      button.style.width = '44px';  // Matches Leaflet's default layers toggle size
+      button.style.height = '44px';
+
+      button.innerHTML = `
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+          <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+        </svg>
+      `;
+
+      L.DomEvent.disableClickPropagation(container);
+      L.DomEvent.on(button, 'click', function (e) {
+        L.DomEvent.preventDefault(e);
+        map.closePopup(); // Optional: closes any open building popup
+        map.flyToBounds(campusBounds, { duration: 0.8 });
+      });
+
+      return container;
+    }
+  });
+
+  map.addControl(new HomeControl());
 }
