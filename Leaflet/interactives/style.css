@@ -124,6 +124,10 @@ main {
 
 /* Place list item styles */
 .location-style {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
     margin: 1rem 0;
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
     padding-bottom: 1rem;
@@ -148,6 +152,33 @@ main {
     font-size: 15px;
     color: #404040;
     margin-top: 4px;
+}
+
+/* Directions button */
+.location-style a.directions-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    background-color: #097C29;
+    color: #ffffff;
+    font-family: 'Georgia', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.location-style a.directions-btn:hover {
+    background-color: #065a1d;
+    text-decoration: none;
+}
+
+.location-style a.directions-btn:active {
+    transform: scale(0.97);
 }
 
 /* Search Bar Styling */

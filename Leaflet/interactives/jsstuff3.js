@@ -270,19 +270,27 @@ function generateList(locationList, searchTerm = "") {
     locations.forEach(({ feature, latlng, marker, layer }) => {
       const li = document.createElement("li");
       const div = document.createElement("div");
+      const infoDiv = document.createElement("div");
       const a = document.createElement("a");
       const p = document.createElement("p");
 
       div.classList.add("location-style");
+      div.style.display = "flex";
+      div.style.justifyContent = "space-between";
+      div.style.alignItems = "center";
+      div.style.gap = "8px";
+
+      infoDiv.style.flex = "1";
+
       a.innerText = feature.properties.name;
       a.href = "#";
 
-      // Highlight building polygon on map when hovering over the sidebar item
+      // Highlight building polygon and show name tooltip when hovering over sidebar item
       div.addEventListener("mouseenter", () => {
         if (layer) {
           layer.setStyle({ opacity: 1, fillOpacity: 0.45 });
           layer.bringToFront();
-           layer.openTooltip();
+          layer.openTooltip();
         } else if (marker) {
           marker.openTooltip();
         }
@@ -291,7 +299,6 @@ function generateList(locationList, searchTerm = "") {
       div.addEventListener("mouseleave", () => {
         if (layer) {
           layer.setStyle({ opacity: 0, fillOpacity: 0 });
-           layer.setStyle({ opacity: 0, fillOpacity: 0 });
           layer.closeTooltip();
         } else if (marker) {
           marker.closeTooltip();
@@ -315,8 +322,33 @@ function generateList(locationList, searchTerm = "") {
       p.appendChild(addressLabel);
       p.appendChild(document.createTextNode(extractAddress(feature.properties)));
 
-      div.appendChild(a);
-      div.appendChild(p);
+      infoDiv.appendChild(a);
+      infoDiv.appendChild(p);
+      div.appendChild(infoDiv);
+
+      // Add Directions button next to the location name and address
+      if (latlng) {
+        const dirBtn = document.createElement("a");
+        dirBtn.href = `https://google.com{latlng.lat},${latlng.lng}&travelmode=walking`;
+        dirBtn.target = "_blank";
+        dirBtn.rel = "noopener noreferrer";
+        dirBtn.classList.add("directions-btn");
+        dirBtn.title = `Get walking directions to ${feature.properties.name}`;
+        dirBtn.setAttribute("aria-label", `Get walking directions to ${feature.properties.name}`);
+        dirBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M21.71 11.29l-9-9a.996.996 0 00-1.41 0l-9 9a.996.996 0 000 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 000-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/>
+          </svg>
+        `;
+
+
+        dirBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+
+        div.appendChild(dirBtn);
+      }
+
       li.appendChild(div);
       subUl.appendChild(li);
     });
@@ -333,7 +365,6 @@ function generateList(locationList, searchTerm = "") {
     ul.appendChild(categoryLi);
   });
 }
-
 
 // Listen for typing in the search bar
 const searchInput = document.getElementById("campus-search");
@@ -364,7 +395,7 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     }
   }).addTo(map);
 
-  const otherRoadsLayer = L.geoJSON(otherroadsData, { 
+  const otherRoadsLayer = L.geoJSON(otherroadsData, {
     ...geojsonOptions,
     style: {
       color: '#097C29',
@@ -372,19 +403,19 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     }
   }).addTo(map);
 
-  const roadsLayer = L.geoJSON(roadsData, { 
+  const roadsLayer = L.geoJSON(roadsData, {
     ...geojsonOptions,
     style: {
       color: '#097C29',
       opacity: 0
     }
   }).addTo(map);
-    
+
   const buildingMarkersLayer = L.layerGroup().addTo(map);
- 
   const campusBuildings = [];
 
-    const buildingsLayer = L.geoJSON(buildingsData, {
+  // 1. Polygon / MultiPolygon buildings
+  const buildingsLayer = L.geoJSON(buildingsData, {
     filter: feature => InsideCampus(feature) && feature.geometry.type !== 'Point',
     style: {
       color: '#097C29',
@@ -397,21 +428,23 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
       if (feature.properties && feature.properties.name) {
         layer.bindPopup(feature.properties.name);
 
+        // Show building name tooltip on hover
         layer.bindTooltip(feature.properties.name, {
-          sticky: true,       // Follows cursor smoothly across the building
+          sticky: true,
           direction: 'top',
           opacity: 0.95
         });
 
-
-        // Create center marker and add to sidebar list (including polygon layer)
         const latlng = layer.getBounds().getCenter();
-        const marker = L.marker(latlng).bindPopup(feature.properties.name);
+        const marker = L.marker(latlng)
+          .bindPopup(feature.properties.name)
+          .bindTooltip(feature.properties.name, { direction: 'top' });
+
         buildingMarkersLayer.addLayer(marker);
         campusBuildings.push({ feature, latlng, marker, layer });
       }
 
-      // Highlight building when hovered over on the map
+      // Highlight building and show name when hovered over on the map
       layer.on({
         mouseover: () => {
           layer.setStyle({ opacity: 1, fillOpacity: 0.45 });
@@ -426,7 +459,6 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     }
   }).addTo(map);
 
-
   // 2. Fallback for any standalone Point buildings
   L.geoJSON(buildingsData, {
     filter: feature => InsideCampus(feature) && feature.geometry.type === 'Point',
@@ -434,6 +466,7 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
       const marker = L.marker(latlng);
       if (feature.properties && feature.properties.name) {
         marker.bindPopup(feature.properties.name);
+        marker.bindTooltip(feature.properties.name, { direction: 'top' });
         campusBuildings.push({ feature, latlng, marker });
       }
       buildingMarkersLayer.addLayer(marker);
@@ -444,8 +477,9 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
   // Save globally for live search and build initial list
   allCampusBuildings = campusBuildings;
   generateList(allCampusBuildings);
+
   // Lock the stacking order of the layers
-  map.on('overlayadd', function() {
+  map.on('overlayadd', function () {
     if (map.hasLayer(backfillLayer)) backfillLayer.bringToBack();
     if (map.hasLayer(otherRoadsLayer)) otherRoadsLayer.bringToFront();
     if (map.hasLayer(roadsLayer)) roadsLayer.bringToFront();
@@ -460,9 +494,9 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
     "Buildings": buildingsLayer,
     "Building Markers": buildingMarkersLayer
   };
-
   L.control.layers(null, overlays).addTo(map);
 
+  // Add a Home button directly beneath the layers toggle
   const HomeControl = L.Control.extend({
     options: {
       position: 'topright'
@@ -479,7 +513,7 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
       button.style.display = 'flex';
       button.style.alignItems = 'center';
       button.style.justifyContent = 'center';
-      button.style.width = '44px';  // Matches Leaflet's default layers toggle size
+      button.style.width = '44px';
       button.style.height = '44px';
 
       button.innerHTML = `
@@ -491,7 +525,7 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
       L.DomEvent.disableClickPropagation(container);
       L.DomEvent.on(button, 'click', function (e) {
         L.DomEvent.preventDefault(e);
-        map.closePopup(); // Optional: closes any open building popup
+        map.closePopup();
         map.flyToBounds(campusBounds, { duration: 0.8 });
       });
 
@@ -501,3 +535,4 @@ function loadGeoJSON(backfillData, roadsData, otherroadsData, buildingsData) {
 
   map.addControl(new HomeControl());
 }
+
