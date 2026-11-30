@@ -329,7 +329,7 @@ function generateList(locationList, searchTerm = "") {
       // Add Directions button next to the location name and address
       if (latlng) {
         const dirBtn = document.createElement("a");
-        dirBtn.href = `https://google.com{latlng.lat},${latlng.lng}&travelmode=walking`;
+        dirBtn.href = `https://google.com/maps/dir/?api=1&destination=${latlng.lat},${latlng.lng}&travelmode=walking`;
         dirBtn.target = "_blank";
         dirBtn.rel = "noopener noreferrer";
         dirBtn.classList.add("directions-btn");
